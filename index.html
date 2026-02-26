@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <title>Rimachy Financial Services - Admin Panel</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <style>
 :root{
  --primary:#a30000;
@@ -12,7 +13,11 @@
  --light:#f4f4f4;
 }
 
-body{margin:0;font-family:Arial;background:var(--light)}
+body{
+ margin:0;
+ font-family:Arial;
+ background:var(--light)
+}
 
 header{
  background:linear-gradient(135deg,var(--dark),var(--primary));
@@ -24,7 +29,11 @@ header{
 
 header span{color:var(--gold)}
 
-.container{max-width:1300px;margin:auto;padding:10px}
+.container{
+ max-width:1300px;
+ margin:auto;
+ padding:10px
+}
 
 .box{
  background:#fff;
@@ -39,6 +48,8 @@ input,select,textarea{
  margin:5px 0;
  border-radius:6px;
  border:1px solid #ccc;
+ width:100%;
+ max-width:300px;
 }
 
 button{
@@ -52,8 +63,14 @@ button{
 
 button:hover{opacity:0.9}
 
+.table-wrapper{
+ width:100%;
+ overflow-x:auto;
+}
+
 table{
  width:100%;
+ min-width:1200px;
  border-collapse:collapse;
  margin-top:10px;
  font-size:14px
@@ -111,8 +128,8 @@ img{
 }
 
 #modalImg{
- max-width:90%;
- max-height:90%;
+ max-width:95%;
+ max-height:95%;
  border-radius:8px
 }
 
@@ -138,6 +155,23 @@ img{
  background:#fff;
  padding:10px;
  border-radius:8px
+}
+
+/* MOBILE IMPROVEMENTS */
+@media(max-width:768px){
+
+ header h2{
+  font-size:18px;
+ }
+
+ .stats{
+  flex-direction:column;
+ }
+
+ button{
+  width:100%;
+  margin-bottom:5px;
+ }
 }
 </style>
 </head>
@@ -178,6 +212,8 @@ img{
 
 <div class="box">
 <h3>Loan Applications</h3>
+
+<div class="table-wrapper">
 <table id="loansTable">
 <thead>
 <tr>
@@ -201,6 +237,7 @@ img{
 </table>
 </div>
 
+</div>
 </div>
 
 <div id="imgModal">
@@ -248,27 +285,29 @@ onSnapshot(q,(snapshot)=>{
 function renderLoans(loans){
   loansTableBody.innerHTML="";
   loans.forEach(l=>{
+    const status = l.loanStatus || "Pending";
+
     loansTableBody.innerHTML+=`
     <tr>
-      <td>${l.name}</td>
-      <td>${l.phone}</td>
-      <td class="status-${l.loanStatus.toLowerCase()}">${l.loanStatus}</td>
-      <td>ZMW ${l.amount}</td>
-      <td>${l.duration}</td>
-      <td>${l.rate}%</td>
-      <td>ZMW ${l.total}</td>
-      <td><img src="${l.nrcFront}" onclick="showModal('${l.nrcFront}')"></td>
-      <td><img src="${l.nrcBack}" onclick="showModal('${l.nrcBack}')"></td>
-      <td><img src="${l.facePhoto}" onclick="showModal('${l.facePhoto}')"></td>
-      <td>${l.purpose}</td>
-      <td>${l.location}</td>
+      <td>${l.name || ""}</td>
+      <td>${l.phone || ""}</td>
+      <td class="status-${status.toLowerCase()}">${status}</td>
+      <td>ZMW ${l.amount || 0}</td>
+      <td>${l.duration || ""}</td>
+      <td>${l.rate || 0}%</td>
+      <td>ZMW ${l.total || 0}</td>
+      <td>${l.nrcFront ? `<img src="${l.nrcFront}" onclick="showModal('${l.nrcFront}')">` : ""}</td>
+      <td>${l.nrcBack ? `<img src="${l.nrcBack}" onclick="showModal('${l.nrcBack}')">` : ""}</td>
+      <td>${l.facePhoto ? `<img src="${l.facePhoto}" onclick="showModal('${l.facePhoto}')">` : ""}</td>
+      <td>${l.purpose || ""}</td>
+      <td>${l.location || ""}</td>
       <td>
         ${l.signature 
           ? `<img src="${l.signature}" onclick="showModal('${l.signature}')">`
           : '<small>No signature</small>'}
       </td>
       <td>
-        ${l.loanStatus==="Pending" ? `
+        ${status==="Pending" ? `
         <button onclick="updateStatus('${l.id}','Approved')">✔</button>
         <button onclick="updateStatus('${l.id}','Rejected')">✖</button>` : ""}
         <br>
@@ -299,7 +338,7 @@ function applyFilter(){
  const s=document.getElementById("searchInput").value.toLowerCase();
  const st=document.getElementById("filterStatus").value;
  renderLoans(allLoans.filter(l=>
-   (l.name.toLowerCase().includes(s)||l.phone.includes(s)) &&
+   (l.name?.toLowerCase().includes(s)||l.phone?.includes(s)) &&
    (!st||l.loanStatus===st)
  ));
 }
